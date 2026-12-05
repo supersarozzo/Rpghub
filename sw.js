@@ -1,6 +1,6 @@
 // RPG Hub service worker (made by make-ipad.py --site). It keeps every file below on the device.
 // VERSION changes whenever any file changes, so a phone that has the old copy picks up the new one.
-const VERSION = "1e4213f94f";
+const VERSION = "bb6001f814";
 const CACHE = "rpg-hub-" + VERSION;
 const FILES = [
  "./",
@@ -33,6 +33,9 @@ const FILES = [
  "levelup-3-to-5.html",
  "manifest.webmanifest",
  "onering.html",
+ "pirate-ipad.html",
+ "pirate-iphone.html",
+ "pirate.html",
  "roleplay.html",
  "rpg-icon-180.png",
  "rpg-icon-192.png",
