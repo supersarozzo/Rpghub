@@ -1,6 +1,6 @@
 // RPG Hub service worker (made by make-ipad.py --site). It keeps every file below on the device.
 // VERSION changes whenever any file changes, so a phone that has the old copy picks up the new one.
-const VERSION = "bb6001f814";
+const VERSION = "fe070f86bc";
 const CACHE = "rpg-hub-" + VERSION;
 const FILES = [
  "./",
@@ -64,8 +64,20 @@ const FILES = [
  "tom-roleplay.html",
  "tom.html"
 ];
+// Each file is asked for past every cache (cache "reload" skips the browser's copy, "?v=" skips the web host's copy),
+// then saved under its plain name. Without this a version published less than 10 minutes after the last one
+// could save the older pages it still held, and stay on them (task 6.59: the iPad stuck on 1.0.17).
+// One failing file still stops the install, so the old copy keeps working and the next opening tries again.
+function fresh(c, f) {
+  return fetch(new Request(f + (f.indexOf("?") < 0 ? "?" : "&") + "v=" + VERSION, { cache: "reload" })).then(function (r) {
+    if (!r.ok) throw new Error(f + " " + r.status);
+    return c.put(f, r);
+  });
+}
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(FILES.map(function (f) { return fresh(c, f); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
